@@ -1,0 +1,78 @@
+"use client"
+
+import { useQuery} from "@apollo/client/react"
+import { gql } from "@apollo/client"
+import { client } from "@/lib/apollo"
+import ProtectedRoute from "@/components/ProtectedRoutes"
+import { Spinner } from "@/components/ui/spinner"
+
+const GET_ALL_EVENTS = gql`
+  query GetAllEvents {
+    events {
+      id
+      title
+      location
+      rsvps {
+        id
+        attending
+      }
+    }
+  }
+`
+
+export default function AllEventsPage() {
+  const { data, loading, error } = useQuery(GET_ALL_EVENTS, { client })
+
+  if (loading) {
+    return (
+      <ProtectedRoute>
+        <div className="flex items-center gap-2 p-6 text-muted-foreground">
+          <Spinner className="h-4 w-4" />
+          <span>Loading events...</span>
+        </div>
+      </ProtectedRoute>
+    )
+  }
+
+  if (error) {
+    return (
+      <ProtectedRoute>
+        <div className="p-6 text-red-500">
+          Error loading events: {error.message}
+        </div>
+      </ProtectedRoute>
+    )
+  }
+
+  const events = data?.events || []
+
+  return (
+    <ProtectedRoute>
+      <div className="p-6">
+        <h1 className="text-2xl font-bold mb-4">All Events Overview</h1>
+
+        {events.length === 0 ? (
+          <p className="text-muted-foreground">No events found in the database.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {events.map((event: any) => {
+              const attendeesCount = event.rsvps?.filter((r: any) => r.attending).length || 0
+              return (
+                <div
+                  key={event.id}
+                  className="border rounded-lg p-4 shadow-sm bg-card hover:shadow-md transition"
+                >
+                  <h2 className="text-lg font-semibold">{event.title}</h2>
+                  <p className="text-sm text-muted-foreground mb-2">{event.location || "No location"}</p>
+                  <p className="font-medium">
+                    🧍 Attendees: <span className="text-blue-600">{attendeesCount}</span>
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </ProtectedRoute>
+  )
+}
