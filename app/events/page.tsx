@@ -1,6 +1,6 @@
 "use client"
 
-import { useQuery} from "@apollo/client/react"
+import { useQuery } from "@apollo/client/react"
 import { gql } from "@apollo/client"
 import { client } from "@/lib/apollo"
 import ProtectedRoute from "@/components/ProtectedRoutes"
@@ -14,6 +14,7 @@ const GET_ALL_EVENTS = gql`
       location
       rsvps {
         id
+        name
         attending
       }
     }
@@ -56,7 +57,8 @@ export default function AllEventsPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {events.map((event: any) => {
-              const attendeesCount = event.rsvps?.filter((r: any) => r.attending).length || 0
+              const attendees = event.rsvps?.filter((r: any) => r.attending) || []
+
               return (
                 <div
                   key={event.id}
@@ -64,9 +66,17 @@ export default function AllEventsPage() {
                 >
                   <h2 className="text-lg font-semibold">{event.title}</h2>
                   <p className="text-sm text-muted-foreground mb-2">{event.location || "No location"}</p>
-                  <p className="font-medium">
-                    🧍 Attendees: <span className="text-blue-600">{attendeesCount}</span>
-                  </p>
+                  
+                  <p className="font-medium mb-1">🧍 Attendees ({attendees.length}):</p>
+                  {attendees.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No attendees yet</p>
+                  ) : (
+                    <ul className="text-sm list-disc list-inside">
+                      {attendees.map((a: any) => (
+                        <li key={a.id}>{a.name}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )
             })}
