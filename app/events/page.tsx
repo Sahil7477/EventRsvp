@@ -21,8 +21,19 @@ const GET_ALL_EVENTS = gql`
   }
 `
 
+type Event = {
+  id: string
+  title: string
+  location?: string
+  rsvps?: { id: string; name: string; attending: boolean }[]
+}
+
+type GetAllEventsData = {
+  events: Event[]
+}
+
 export default function AllEventsPage() {
-  const { data, loading, error } = useQuery(GET_ALL_EVENTS, { client })
+  const { data, loading, error } = useQuery<GetAllEventsData>(GET_ALL_EVENTS, { client })
 
   if (loading) {
     return (
