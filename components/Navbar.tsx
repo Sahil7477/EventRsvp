@@ -27,7 +27,7 @@ type LinkItem = { href: string; label: string }
 const links: LinkItem[] = [
   { href: "/home", label: "Home" },
   { href: "/events", label: "Events" },
-  { href: "/rsvp", label: "RSVP" },
+  
 ]
 
 function ActiveLink({

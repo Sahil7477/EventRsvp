@@ -100,7 +100,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* Empty state */}
+        
         {!loading && data?.events?.length === 0 && (
           <div className="rounded-lg border bg-card p-6 text-center">
             <p className="text-sm text-muted-foreground">No events found. Try a different city or country.</p>
